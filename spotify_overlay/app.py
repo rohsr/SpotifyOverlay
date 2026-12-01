@@ -13,7 +13,7 @@ from PySide6.QtGui import (QAction, QColor, QCursor, QGuiApplication, QIcon,
                            QPainter, QPixmap)
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
 
-from . import rtss, schema, win32
+from . import rtss, schema, spotify_connect, win32
 from .config import Config, config_dir
 from .media import DemoBackend, DemoVolume, SmtcBackend, VolumeController
 from .overlay import Overlay
@@ -470,7 +470,12 @@ def main(argv=None):
 
     demo = args.demo or args.smoke_test or sys.platform != "win32"
     backend = DemoBackend() if demo else SmtcBackend(cfg.behavior.get("source", "spotify"))
-    volume = DemoVolume() if demo else VolumeController()
+    if demo:
+        volume = DemoVolume()
+    elif spotify_connect.load_tokens():
+        volume = spotify_connect.SpotifyConnectVolume()
+    else:
+        volume = VolumeController()
     ctl = Controller(app, cfg, backend, volume)
     ctl.start()
     if not cfg.path.exists():
