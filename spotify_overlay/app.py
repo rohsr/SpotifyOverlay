@@ -17,6 +17,7 @@ from . import rtss, schema, spotify_connect, win32
 from .config import Config, config_dir
 from .media import DemoBackend, DemoVolume, SmtcBackend, VolumeController
 from .overlay import Overlay
+from .volume_router import VolumeRouter
 from .history import History
 from .render import draw_icon
 
@@ -473,7 +474,7 @@ def main(argv=None):
     if demo:
         volume = DemoVolume()
     elif spotify_connect.load_tokens():
-        volume = spotify_connect.SpotifyConnectVolume()
+        volume = VolumeRouter(spotify_connect.SpotifyConnectVolume(), VolumeController())
     else:
         volume = VolumeController()
     ctl = Controller(app, cfg, backend, volume)
